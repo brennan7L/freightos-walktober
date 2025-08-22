@@ -1,8 +1,7 @@
-export { auth as middleware } from "next-auth/middleware";
+export function middleware() {
+	return;
+}
 
 export const config = {
-	matcher: [
-		"/admin/:path*",
-		"/api/secure/:path*",
-	],
+	matcher: [],
 };
