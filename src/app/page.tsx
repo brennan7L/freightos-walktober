@@ -1,14 +1,14 @@
-import Image from "next/image";
-
 export default function Home() {
 	return (
-		<div className="space-y-6">
-			<h2 className="text-2xl font-semibold">Welcome to Walktober</h2>
-			<p className="max-w-2xl">Log your daily steps throughout October, join a team, and climb the leaderboard.</p>
-			<div className="flex gap-3">
-				<a href="/steps" className="text-white bg-[#012d6f] px-4 py-2 rounded">Open Steps</a>
-				<a href="/leaderboard" className="text-[#012d6f] underline">View public leaderboards</a>
+		<section className="section">
+			<div className="card">
+				<h1>Welcome to Walktober</h1>
+				<p className="lede">Log your daily steps throughout October, join a team, and climb the leaderboard.</p>
+				<div style={{ display: "flex", gap: ".75rem", marginTop: "1rem" }}>
+					<a href="/steps" className="button button--primary">Open Steps</a>
+					<a href="/leaderboard" className="button button--secondary">View public leaderboards</a>
+				</div>
 			</div>
-		</div>
+		</section>
 	);
 }

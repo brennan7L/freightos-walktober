@@ -15,9 +15,9 @@ export default function LeaderboardPage() {
 	];
 
 	return (
-		<div className="space-y-8">
-			<section>
-				<h2 className="text-2xl font-semibold mb-3">Team Leaderboard (Public)</h2>
+		<div className="section">
+			<section className="card" style={{ paddingTop: "1.25rem" }}>
+				<h2>Team Leaderboard (Public)</h2>
 				<div className="overflow-x-auto">
 					<Table>
 						<THead>
@@ -32,9 +32,9 @@ export default function LeaderboardPage() {
 							{teamRows.map((r, i) => (
 								<Tr key={r.team}>
 									<Td>{i + 1}</Td>
-									<Td className="font-medium">{r.team}</Td>
+									<Td>{r.team}</Td>
 									<Td>{r.region}</Td>
-									<Td>{r.steps.toLocaleString()}</Td>
+									<Td className="num">{r.steps.toLocaleString()}</Td>
 								</Tr>
 							))}
 						</TBody>
@@ -42,9 +42,9 @@ export default function LeaderboardPage() {
 				</div>
 			</section>
 
-			<section>
-				<h2 className="text-2xl font-semibold mb-3">Individual Leaderboard (Public)</h2>
-				<p className="text-sm text-gray-600 mb-2">Users can opt out in production.</p>
+			<section className="card" style={{ marginTop: "1.25rem", paddingTop: "1.25rem" }}>
+				<h2>Individual Leaderboard (Public)</h2>
+				<p className="small">Users can opt out in production.</p>
 				<div className="overflow-x-auto">
 					<Table>
 						<THead>
@@ -60,13 +60,11 @@ export default function LeaderboardPage() {
 							{indivRows.map((r, i) => (
 								<Tr key={r.name}>
 									<Td>{i + 1}</Td>
-									<Td className="font-medium">{r.name}</Td>
+									<Td>{r.name}</Td>
 									<Td>{r.region}</Td>
-									<Td>{r.steps.toLocaleString()}</Td>
+									<Td className="num">{r.steps.toLocaleString()}</Td>
 									<Td>
-										<span className={r.bestDay >= 100000 ? "text-emerald-700 font-semibold" : ""}>
-											{r.bestDay.toLocaleString()}
-										</span>
+										<span className="num">{r.bestDay.toLocaleString()}</span>
 										{r.bestDay >= 100000 ? (
 											<Badge variant="success">100k+ day</Badge>
 										) : null}
