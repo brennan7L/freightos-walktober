@@ -1,5 +1,3 @@
-import { withNextDevtools } from '@next/devtools';
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -72,4 +70,4 @@ const nextConfig = {
   },
 };
 
-export default withNextDevtools(nextConfig);
+export default nextConfig;
