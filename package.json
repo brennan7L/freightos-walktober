@@ -9,7 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@auth/core": "^0.18.1",
+    "@auth/core": "0.34.2",
     "@auth/prisma-adapter": "^1.0.14",
     "@prisma/client": "^5.9.1",
     "@types/jsonwebtoken": "^9.0.5",
@@ -31,5 +31,8 @@
     "prisma": "^5.9.1",
     "tailwindcss": "^3.4.1",
     "typescript": "^5.3.3"
+  },
+  "overrides": {
+    "@auth/core": "0.34.2"
   }
 }
