@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Select } from "@/components/ui/Select";
-import styles from "./steps.module.css";
 
 type StepEntry = {
 	date: Date;
@@ -38,71 +37,8 @@ export default function StepsPage() {
 	const weeks = useMemo(() => getCalendarGrid(year), [year]);
 	const [entries, setEntries] = useState<StepEntry[]>(days.map((d) => ({ date: d, steps: 0, locked: false })));
 
-	const inputRefs = useRef<Record<number, HTMLInputElement | null>>({});
-
-	function formatISO(date: Date): string {
-		const y = date.getFullYear();
-		const m = String(date.getMonth() + 1).padStart(2, "0");
-		const d = String(date.getDate()).padStart(2, "0");
-		return `${y}-${m}-${d}`;
-	}
-
-	function loadEntriesFromStorage(targetYear: number): StepEntry[] {
-		return getOctoberDatesForYear(targetYear).map((d) => {
-			const key = `steps:${formatISO(d)}`;
-			try {
-				const raw = typeof window !== "undefined" ? localStorage.getItem(key) : null;
-				if (!raw) return { date: d, steps: 0, locked: false };
-				const parsed = JSON.parse(raw) as { steps?: number; locked?: boolean };
-				return { date: d, steps: Number(parsed.steps) || 0, locked: Boolean(parsed.locked) };
-			} catch {
-				return { date: d, steps: 0, locked: false };
-			}
-		});
-	}
-
-	function persistEntry(date: Date, entry: { steps: number; locked: boolean }) {
-		if (typeof window === "undefined") return;
-		const key = `steps:${formatISO(date)}`;
-		localStorage.setItem(key, JSON.stringify(entry));
-	}
-
-	function handleChange(index: number, value: string) {
-		const digitsOnly = value.replace(/[^0-9]/g, "").slice(0, 5);
-		const parsed = digitsOnly.length ? Number(digitsOnly) : 0;
-		setEntries((prev) => {
-			const next = [...prev];
-			next[index] = { ...next[index], steps: parsed };
-			persistEntry(next[index].date, { steps: parsed, locked: Boolean(next[index].locked) });
-			return next;
-		});
-	}
-
-	function saveAndLock(index: number) {
-		setEntries((prev) => {
-			const next = [...prev];
-			next[index] = { ...next[index], locked: true };
-			persistEntry(next[index].date, { steps: next[index].steps, locked: true });
-			return next;
-		});
-	}
-
-	function unlockAndFocus(index: number) {
-		setEntries((prev) => {
-			const next = [...prev];
-			next[index] = { ...next[index], locked: false };
-			persistEntry(next[index].date, { steps: next[index].steps, locked: false });
-			return next;
-		});
-		requestAnimationFrame(() => {
-			const el = inputRefs.current[index];
-			el?.focus();
-			el?.select();
-		});
-	}
-
-	const totalSteps = entries.reduce((sum, e) => sum + e.steps, 0);
 	const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+	const totalSteps = entries.reduce((sum, e) => sum + e.steps, 0);
 
 	useEffect(() => {
 		setEntries(loadEntriesFromStorage(year));
@@ -111,7 +47,7 @@ export default function StepsPage() {
 	return (
 		<div className="space-y-6">
 			<h2 className="text-2xl font-semibold">Daily Steps (October {year})</h2>
-			<div className={styles.controls}>
+			<div className="controls">
 				<Select value={year} onChange={(e) => setYear(Number(e.target.value))} label="Year" className="w-28">
 					<option value={currentYear - 1}>{currentYear - 1}</option>
 					<option value={currentYear}>{currentYear}</option>
@@ -120,12 +56,17 @@ export default function StepsPage() {
 				<span className="text-sm text-gray-500">Local timezone</span>
 			</div>
 
-			<div className={styles.calendar}>
+			<div className="total-bar" aria-live="polite" id="total-bar">
+				<div className="total-bar__title">Total Steps (Month)</div>
+				<div className="total-bar__value nums"><span id="total-steps">0</span></div>
+			</div>
+
+			<div className="calendar">
 				{weekdayLabels.map((d) => (
-					<div key={d} className={styles.weekday}>{d}</div>
+					<div key={d} className="weekday">{d}</div>
 				))}
 				{weeks.flat().map((cell, i) => {
-					if (!cell) return <div key={`b-${i}`} className={styles.day} style={{ visibility: "hidden" }} />;
+					if (!cell) return <div key={`b-${i}`} style={{ visibility: "hidden" }} />;
 					const idx = cell.getDate() - 1;
 					const entry = entries[idx];
 					const dayNum = cell.getDate();
@@ -133,7 +74,7 @@ export default function StepsPage() {
 					const isToday = new Date().toDateString() === cell.toDateString();
 					const isoDate = `${year}-10-${String(dayNum).padStart(2, "0")}`;
 					return (
-						<div key={dayNum} className={`${styles.day} ${isWeekend ? styles["day-weekend"] : ""} ${isToday ? styles["day-today"] : ""}`}>
+						<div key={dayNum}>
 							<article className={`day-card ${entry.locked ? "is-locked" : ""}`} data-date={isoDate}>
 								<div className="card3d">
 									<section className="face face--front">
@@ -143,7 +84,6 @@ export default function StepsPage() {
 										<label className="step-input">
 											<span className="label-muted">Steps</span>
 											<input
-												ref={(el) => (inputRefs.current[idx] = el)}
 												className="steps-input"
 												type="text"
 												inputMode="numeric"
@@ -151,12 +91,11 @@ export default function StepsPage() {
 												maxLength={5}
 												placeholder="00000"
 												aria-label={`Steps for Oct ${dayNum}`}
-												value={String(entry.steps || "")}
-												onChange={(e) => handleChange(idx, e.target.value)}
+												defaultValue={String(entry.steps || "")}
 											/>
 										</label>
 										<div className="actions">
-											<button className="btn btn-primary save-lock" type="button" onClick={() => saveAndLock(idx)}>
+											<button className="btn btn-primary save-lock" type="button">
 												Save & Lock
 											</button>
 										</div>
@@ -170,14 +109,13 @@ export default function StepsPage() {
 												aria-pressed="true"
 												aria-label={`Unlock Oct ${dayNum}`}
 												title="Unlock"
-												onClick={() => unlockAndFocus(idx)}
 											>
 												🔒
 											</button>
 										</header>
 										<div className="locked-steps">
 											<div className="locked-label">Steps</div>
-											<div className="locked-value" data-display>{entry.steps.toString()}</div>
+											<div className="value" data-display>{entry.steps.toString()}</div>
 										</div>
 									</section>
 								</div>
@@ -187,24 +125,92 @@ export default function StepsPage() {
 				})}
 			</div>
 
-			<div className={styles.footer} aria-live="polite">
-				<div className={styles.total}>Total steps: {totalSteps.toLocaleString()}</div>
-				<div style={{ display: "flex", gap: ".5rem" }}>
-					<button className="btn btn-secondary" onClick={() => {
-						setEntries(days.map((d) => ({ date: d, steps: 0, locked: false })));
-						if (typeof window !== "undefined") {
-							for (const d of days) {
-								const y = d.getFullYear();
-								const m = String(d.getMonth() + 1).padStart(2, "0");
-								const dd = String(d.getDate()).padStart(2, "0");
-								localStorage.removeItem(`steps:${y}-${m}-${dd}`);
-							}
-						}
-					}}>Reset</button>
-				</div>
-			</div>
+			<script dangerouslySetInnerHTML={{ __html: `
+(() => {
+  const STORAGE_KEY = "walktober:steps:v1";
+  const load = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } };
+  const save = (obj) => localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+  const store = load();
+
+  const $total = document.getElementById("total-steps");
+
+  function parseNum(v){ return Number(String(v||"").replace(/\\D/g,"")) || 0; }
+
+  function computeTotal(){
+    let sum = 0;
+    document.querySelectorAll(".day-card").forEach(card => {
+      const dateKey = card.getAttribute("data-date");
+      const locked = store[dateKey]?.locked;
+      const input = card.querySelector(".steps-input");
+      const display = card.querySelector("[data-display]");
+      if (locked) {
+        sum += parseNum(store[dateKey]?.steps || display?.textContent);
+      } else {
+        sum += parseNum(input?.value);
+      }
+    });
+    if ($total) $total.textContent = sum.toLocaleString();
+  }
+
+  document.querySelectorAll(".day-card").forEach(card => {
+    const dateKey = card.getAttribute("data-date") || "";
+    const input   = card.querySelector(".steps-input");
+    const saveBtn = card.querySelector(".save-lock");
+    const toggle  = card.querySelector(".lock-toggle");
+    const display = card.querySelector("[data-display]");
+
+    if (!input || !saveBtn || !toggle || !display) return;
+
+    // digits only (≤5)
+    input.addEventListener("input", e => {
+      const v = e.target.value.replace(/\\D/g,"").slice(0,5);
+      e.target.value = v;
+      computeTotal();
+    });
+
+    // hydrate
+    if (store[dateKey]?.locked) {
+      card.classList.add("is-locked");
+      display.textContent = store[dateKey].steps || "0";
+      toggle.setAttribute("aria-pressed","true");
+      toggle.setAttribute("aria-label", \`Unlock \${dateKey}\`);
+    } else {
+      input.value = store[dateKey]?.steps || "";
+      toggle.setAttribute("aria-pressed","false");
+      toggle.setAttribute("aria-label", \`Lock \${dateKey}\`);
+    }
+
+    // Save & Lock: set number then show back face
+    saveBtn.addEventListener("click", () => {
+      const raw = (input.value || "").replace(/\\D/g,"").slice(0,5);
+      const steps = raw ? String(parseInt(raw,10)) : "0";
+      display.textContent = steps;
+
+      card.classList.add("is-locked");
+      toggle.setAttribute("aria-pressed","true");
+      toggle.setAttribute("aria-label", \`Unlock \${dateKey}\`);
+
+      store[dateKey] = { steps, locked: true };
+      save(store);
+      computeTotal();
+    });
+
+    // Unlock: show front face and focus input
+    toggle.addEventListener("click", () => {
+      card.classList.remove("is-locked");
+      toggle.setAttribute("aria-pressed","false");
+      toggle.setAttribute("aria-label", \`Lock \${dateKey}\`);
+      input.value = store[dateKey]?.steps || "";
+      store[dateKey] = { steps: input.value || "0", locked: false };
+      save(store);
+      setTimeout(() => input.focus({ preventScroll:true }), 0);
+      computeTotal();
+    });
+  });
+
+  computeTotal(); // initial
+})();
+			` }} />
 		</div>
 	);
 }
-
-
