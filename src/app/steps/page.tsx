@@ -1,9 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Input } from "@/components/ui/Input";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Select } from "@/components/ui/Select";
-import { Badge } from "@/components/ui/Badge";
 import styles from "./steps.module.css";
 
 type StepEntry = {
@@ -40,26 +38,75 @@ export default function StepsPage() {
 	const weeks = useMemo(() => getCalendarGrid(year), [year]);
 	const [entries, setEntries] = useState<StepEntry[]>(days.map((d) => ({ date: d, steps: 0, locked: false })));
 
+	const inputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+
+	function formatISO(date: Date): string {
+		const y = date.getFullYear();
+		const m = String(date.getMonth() + 1).padStart(2, "0");
+		const d = String(date.getDate()).padStart(2, "0");
+		return `${y}-${m}-${d}`;
+	}
+
+	function loadEntriesFromStorage(targetYear: number): StepEntry[] {
+		return getOctoberDatesForYear(targetYear).map((d) => {
+			const key = `steps:${formatISO(d)}`;
+			try {
+				const raw = typeof window !== "undefined" ? localStorage.getItem(key) : null;
+				if (!raw) return { date: d, steps: 0, locked: false };
+				const parsed = JSON.parse(raw) as { steps?: number; locked?: boolean };
+				return { date: d, steps: Number(parsed.steps) || 0, locked: Boolean(parsed.locked) };
+			} catch {
+				return { date: d, steps: 0, locked: false };
+			}
+		});
+	}
+
+	function persistEntry(date: Date, entry: { steps: number; locked: boolean }) {
+		if (typeof window === "undefined") return;
+		const key = `steps:${formatISO(date)}`;
+		localStorage.setItem(key, JSON.stringify(entry));
+	}
+
 	function handleChange(index: number, value: string) {
-		const parsed = Number(value.replace(/[^0-9]/g, ""));
-		const clamped = Math.max(0, Math.min(125000, Number.isFinite(parsed) ? parsed : 0));
+		const digitsOnly = value.replace(/[^0-9]/g, "").slice(0, 5);
+		const parsed = digitsOnly.length ? Number(digitsOnly) : 0;
 		setEntries((prev) => {
 			const next = [...prev];
-			next[index] = { ...next[index], steps: clamped };
+			next[index] = { ...next[index], steps: parsed };
+			persistEntry(next[index].date, { steps: parsed, locked: Boolean(next[index].locked) });
 			return next;
 		});
 	}
 
-	function toggleLock(index: number) {
+	function saveAndLock(index: number) {
 		setEntries((prev) => {
 			const next = [...prev];
-			next[index] = { ...next[index], locked: !next[index].locked };
+			next[index] = { ...next[index], locked: true };
+			persistEntry(next[index].date, { steps: next[index].steps, locked: true });
 			return next;
+		});
+	}
+
+	function unlockAndFocus(index: number) {
+		setEntries((prev) => {
+			const next = [...prev];
+			next[index] = { ...next[index], locked: false };
+			persistEntry(next[index].date, { steps: next[index].steps, locked: false });
+			return next;
+		});
+		requestAnimationFrame(() => {
+			const el = inputRefs.current[index];
+			el?.focus();
+			el?.select();
 		});
 	}
 
 	const totalSteps = entries.reduce((sum, e) => sum + e.steps, 0);
 	const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+	useEffect(() => {
+		setEntries(loadEntriesFromStorage(year));
+	}, [year]);
 
 	return (
 		<div className="space-y-6">
@@ -81,43 +128,61 @@ export default function StepsPage() {
 					if (!cell) return <div key={`b-${i}`} className={styles.day} style={{ visibility: "hidden" }} />;
 					const idx = cell.getDate() - 1;
 					const entry = entries[idx];
-					const isHundredK = entry.steps >= 100000;
 					const dayNum = cell.getDate();
 					const isWeekend = cell.getDay() === 0 || cell.getDay() === 6;
 					const isToday = new Date().toDateString() === cell.toDateString();
+					const isoDate = `${year}-10-${String(dayNum).padStart(2, "0")}`;
 					return (
-						<article key={dayNum} className={`${styles.day} ${isWeekend ? styles["day-weekend"] : ""} ${isToday ? styles["day-today"] : ""} ${entry.locked ? styles.locked : ""}`}>
-							<div className={styles["day-inner"]}>
-								<div className={styles.face}>
-									<div className={styles.header}>
-										<div className={styles.title}>Oct {dayNum}</div>
-										{isHundredK ? (<Badge variant="success">100k+ day</Badge>) : null}
-									</div>
-									<div className={styles.step}>
-										<label htmlFor={`steps-${year}-10-${String(dayNum).padStart(2, "0")}`}>Steps</label>
-										<Input
-											id={`steps-${year}-10-${String(dayNum).padStart(2, "0")}`}
-											type="number"
-											min={0}
-											max={125000}
-											step={100}
-											value={entry.steps}
-											onChange={(e) => handleChange(idx, e.target.value)}
-											aria-label={`Steps for Oct ${dayNum}`}
-										/>
-										<button className={styles.lock} onClick={() => toggleLock(idx)} aria-label="Lock day">🔒</button>
-									</div>
+						<div key={dayNum} className={`${styles.day} ${isWeekend ? styles["day-weekend"] : ""} ${isToday ? styles["day-today"] : ""}`}>
+							<article className={`day-card ${entry.locked ? "is-locked" : ""}`} data-date={isoDate}>
+								<div className="card3d">
+									<section className="face face--front">
+										<header className="day-head">
+											<div className="day-title">Oct {dayNum}</div>
+										</header>
+										<label className="step-input">
+											<span className="label-muted">Steps</span>
+											<input
+												ref={(el) => (inputRefs.current[idx] = el)}
+												className="steps-input"
+												type="text"
+												inputMode="numeric"
+												pattern="[0-9]*"
+												maxLength={5}
+												placeholder="00000"
+												aria-label={`Steps for Oct ${dayNum}`}
+												value={String(entry.steps || "")}
+												onChange={(e) => handleChange(idx, e.target.value)}
+											/>
+										</label>
+										<div className="actions">
+											<button className="btn btn-primary save-lock" type="button" onClick={() => saveAndLock(idx)}>
+												Save & Lock
+											</button>
+										</div>
+									</section>
+									<section className="face face--back" aria-live="polite">
+										<header className="day-head">
+											<div className="day-title">Oct {dayNum}</div>
+											<button
+												className="lock-toggle"
+												type="button"
+												aria-pressed="true"
+												aria-label={`Unlock Oct ${dayNum}`}
+												title="Unlock"
+												onClick={() => unlockAndFocus(idx)}
+											>
+												🔒
+											</button>
+										</header>
+										<div className="locked-steps">
+											<div className="locked-label">Steps</div>
+											<div className="locked-value" data-display>{entry.steps.toString()}</div>
+										</div>
+									</section>
 								</div>
-								<div className={`${styles.face} ${styles.back}`}>
-									<div className={styles.header}>
-										<div className={styles.title}>Oct {dayNum}</div>
-										<Badge variant="muted">Locked</Badge>
-									</div>
-									<div className="font-semibold">{entry.steps.toLocaleString()} steps</div>
-									<button className={styles.lock} onClick={() => toggleLock(idx)} aria-label="Unlock day">🔓</button>
-								</div>
-							</div>
-						</article>
+							</article>
+						</div>
 					);
 				})}
 			</div>
@@ -125,8 +190,17 @@ export default function StepsPage() {
 			<div className={styles.footer} aria-live="polite">
 				<div className={styles.total}>Total steps: {totalSteps.toLocaleString()}</div>
 				<div style={{ display: "flex", gap: ".5rem" }}>
-					<button className="btn btn-primary" onClick={() => alert("This is a prototype. Data is in-memory only.")}>Save</button>
-					<button className="btn btn-secondary" onClick={() => setEntries(days.map((d) => ({ date: d, steps: 0, locked: false })))}>Reset</button>
+					<button className="btn btn-secondary" onClick={() => {
+						setEntries(days.map((d) => ({ date: d, steps: 0, locked: false })));
+						if (typeof window !== "undefined") {
+							for (const d of days) {
+								const y = d.getFullYear();
+								const m = String(d.getMonth() + 1).padStart(2, "0");
+								const dd = String(d.getDate()).padStart(2, "0");
+								localStorage.removeItem(`steps:${y}-${m}-${dd}`);
+							}
+						}
+					}}>Reset</button>
 				</div>
 			</div>
 		</div>
