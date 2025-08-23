@@ -1,0 +1,24 @@
+/* Scoped styles to the Steps page */
+:root{
+  --panel: #131a2e; --panel-2:#182240; --text:#e8ecf4; --muted:#9fb0d0;
+  --accent:#4cc38a; --accent-2:#7aa2ff; --radius:14px; --grid-gap:.75rem;
+}
+.controls{ display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; margin-bottom:1rem }
+.calendar{ display:grid; grid-template-columns: repeat(7, minmax(140px, 1fr)); gap: var(--grid-gap) }
+.weekday{ color:#5b6e93; font-weight:600; text-transform:uppercase; font-size:.8rem; letter-spacing:.06em; padding:0 .5rem }
+.day{ background:linear-gradient(180deg, var(--panel), var(--panel-2)); color:var(--text); border:1px solid #223058; border-radius: var(--radius); box-shadow: 0 8px 30px rgba(0,0,0,.15); padding:1rem; position:relative }
+.day-weekend{ background:linear-gradient(180deg,#1a2342,#121a33) }
+.day-today{ outline:2px solid var(--accent-2); outline-offset:2px }
+.day-inner{ position:relative; height:100%; transform-style:preserve-3d; transition: transform .6s ease }
+.locked .day-inner{ transform: rotateY(180deg) }
+.face{ position:absolute; inset:0; backface-visibility:hidden; display:flex; flex-direction:column; gap:.75rem }
+.back{ transform: rotateY(180deg) }
+.header{ display:flex; justify-content:space-between; align-items:center }
+.title{ font-weight:700 }
+.step{ display:flex; align-items:center; gap:.75rem }
+.step input{ width:8ch }
+.lock{ margin-left:auto; background:transparent; border:1px solid #33467d; color:var(--muted); border-radius:10px; padding:.35rem .5rem; cursor:pointer }
+.lock:hover{ background:#0e1731; color:var(--text) }
+.footer{ margin-top:1rem; display:flex; justify-content:space-between; align-items:center; background:#f8fafc; color:#0a2540; border:1px solid #e5e7eb; border-radius:12px; padding:.75rem 1rem }
+.total{ font-weight:800 }
+

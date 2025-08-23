@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Badge } from "@/components/ui/Badge";
+import styles from "./steps.module.css";
 
 type StepEntry = {
 	date: Date;
@@ -63,21 +64,21 @@ export default function StepsPage() {
 	return (
 		<div className="space-y-6">
 			<h2 className="text-2xl font-semibold">Daily Steps (October {year})</h2>
-			<div className="controls">
+			<div className={styles.controls}>
 				<Select value={year} onChange={(e) => setYear(Number(e.target.value))} label="Year" className="w-28">
 					<option value={currentYear - 1}>{currentYear - 1}</option>
 					<option value={currentYear}>{currentYear}</option>
 					<option value={currentYear + 1}>{currentYear + 1}</option>
 				</Select>
-				<span className="text-sm" style={{ color: "var(--muted)" }}>Local timezone</span>
+				<span className="text-sm text-gray-500">Local timezone</span>
 			</div>
 
-			<div className="calendar">
+			<div className={styles.calendar}>
 				{weekdayLabels.map((d) => (
-					<div key={d} className="weekday">{d}</div>
+					<div key={d} className={styles.weekday}>{d}</div>
 				))}
 				{weeks.flat().map((cell, i) => {
-					if (!cell) return <div key={`b-${i}`} className="day" style={{ visibility: "hidden" }} />;
+					if (!cell) return <div key={`b-${i}`} className={styles.day} style={{ visibility: "hidden" }} />;
 					const idx = cell.getDate() - 1;
 					const entry = entries[idx];
 					const isHundredK = entry.steps >= 100000;
@@ -85,15 +86,14 @@ export default function StepsPage() {
 					const isWeekend = cell.getDay() === 0 || cell.getDay() === 6;
 					const isToday = new Date().toDateString() === cell.toDateString();
 					return (
-						<article key={dayNum} className={`day${isWeekend ? " day-weekend" : ""}${isToday ? " day-today" : ""} ${entry.locked ? "is-locked" : ""}`}>
-							<div className="day-inner">
-								{/* Front face: editable */}
-								<div className="day-face">
-									<div className="day-header">
-										<div className="day-title">Oct {dayNum}</div>
+						<article key={dayNum} className={`${styles.day} ${isWeekend ? styles["day-weekend"] : ""} ${isToday ? styles["day-today"] : ""} ${entry.locked ? styles.locked : ""}`}>
+							<div className={styles["day-inner"]}>
+								<div className={styles.face}>
+									<div className={styles.header}>
+										<div className={styles.title}>Oct {dayNum}</div>
 										{isHundredK ? (<Badge variant="success">100k+ day</Badge>) : null}
 									</div>
-									<div className="step-input">
+									<div className={styles.step}>
 										<label htmlFor={`steps-${year}-10-${String(dayNum).padStart(2, "0")}`}>Steps</label>
 										<Input
 											id={`steps-${year}-10-${String(dayNum).padStart(2, "0")}`}
@@ -104,23 +104,17 @@ export default function StepsPage() {
 											value={entry.steps}
 											onChange={(e) => handleChange(idx, e.target.value)}
 											aria-label={`Steps for Oct ${dayNum}`}
-											className="w-full"
 										/>
-										<button className="lock-btn" onClick={() => toggleLock(idx)} aria-label="Lock day">
-											🔒 Lock
-										</button>
+										<button className={styles.lock} onClick={() => toggleLock(idx)} aria-label="Lock day">🔒</button>
 									</div>
 								</div>
-								{/* Back face: locked summary */}
-								<div className="day-face day-back">
-									<div className="day-header">
-										<div className="day-title">Oct {dayNum}</div>
+								<div className={`${styles.face} ${styles.back}`}>
+									<div className={styles.header}>
+										<div className={styles.title}>Oct {dayNum}</div>
 										<Badge variant="muted">Locked</Badge>
 									</div>
-									<div className="locked-value">{entry.steps.toLocaleString()} steps</div>
-									<button className="lock-btn" onClick={() => toggleLock(idx)} aria-label="Unlock day">
-										🔓 Unlock
-									</button>
+									<div className="font-semibold">{entry.steps.toLocaleString()} steps</div>
+									<button className={styles.lock} onClick={() => toggleLock(idx)} aria-label="Unlock day">🔓</button>
 								</div>
 							</div>
 						</article>
@@ -128,11 +122,11 @@ export default function StepsPage() {
 				})}
 			</div>
 
-			<div className="footer-bar" aria-live="polite">
-				<div className="total">Total steps: {totalSteps.toLocaleString()}</div>
+			<div className={styles.footer} aria-live="polite">
+				<div className={styles.total}>Total steps: {totalSteps.toLocaleString()}</div>
 				<div style={{ display: "flex", gap: ".5rem" }}>
 					<button className="btn btn-primary" onClick={() => alert("This is a prototype. Data is in-memory only.")}>Save</button>
-					<button className="btn btn-secondary" onClick={() => setEntries(days.map((d) => ({ date: d, steps: 0 })))}>Reset</button>
+					<button className="btn btn-secondary" onClick={() => setEntries(days.map((d) => ({ date: d, steps: 0, locked: false })))}>Reset</button>
 				</div>
 			</div>
 		</div>
