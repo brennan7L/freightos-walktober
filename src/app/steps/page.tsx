@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 type StepEntry = {
 	date: Date;
 	steps: number;
+	locked?: boolean;
 };
 
 function getOctoberDatesForYear(year: number): Date[] {
@@ -36,7 +37,7 @@ export default function StepsPage() {
 
 	const days = useMemo(() => getOctoberDatesForYear(year), [year]);
 	const weeks = useMemo(() => getCalendarGrid(year), [year]);
-	const [entries, setEntries] = useState<StepEntry[]>(days.map((d) => ({ date: d, steps: 0 })));
+	const [entries, setEntries] = useState<StepEntry[]>(days.map((d) => ({ date: d, steps: 0, locked: false })));
 
 	function handleChange(index: number, value: string) {
 		const parsed = Number(value.replace(/[^0-9]/g, ""));
@@ -44,6 +45,14 @@ export default function StepsPage() {
 		setEntries((prev) => {
 			const next = [...prev];
 			next[index] = { ...next[index], steps: clamped };
+			return next;
+		});
+	}
+
+	function toggleLock(index: number) {
+		setEntries((prev) => {
+			const next = [...prev];
+			next[index] = { ...next[index], locked: !next[index].locked };
 			return next;
 		});
 	}
@@ -76,24 +85,43 @@ export default function StepsPage() {
 					const isWeekend = cell.getDay() === 0 || cell.getDay() === 6;
 					const isToday = new Date().toDateString() === cell.toDateString();
 					return (
-						<article key={dayNum} className={`day${isWeekend ? " day-weekend" : ""}${isToday ? " day-today" : ""}`}>
-							<div className="day-header">
-								<div className="day-title">Oct {dayNum}</div>
-								{isHundredK ? (<Badge variant="success">100k+ day</Badge>) : null}
-							</div>
-							<div className="step-input">
-								<label htmlFor={`steps-${year}-10-${String(dayNum).padStart(2, "0")}`}>Steps</label>
-								<Input
-									id={`steps-${year}-10-${String(dayNum).padStart(2, "0")}`}
-									type="number"
-									min={0}
-									max={125000}
-									step={100}
-									value={entry.steps}
-									onChange={(e) => handleChange(idx, e.target.value)}
-									aria-label={`Steps for Oct ${dayNum}`}
-									className="w-full"
-								/>
+						<article key={dayNum} className={`day${isWeekend ? " day-weekend" : ""}${isToday ? " day-today" : ""} ${entry.locked ? "is-locked" : ""}`}>
+							<div className="day-inner">
+								{/* Front face: editable */}
+								<div className="day-face">
+									<div className="day-header">
+										<div className="day-title">Oct {dayNum}</div>
+										{isHundredK ? (<Badge variant="success">100k+ day</Badge>) : null}
+									</div>
+									<div className="step-input">
+										<label htmlFor={`steps-${year}-10-${String(dayNum).padStart(2, "0")}`}>Steps</label>
+										<Input
+											id={`steps-${year}-10-${String(dayNum).padStart(2, "0")}`}
+											type="number"
+											min={0}
+											max={125000}
+											step={100}
+											value={entry.steps}
+											onChange={(e) => handleChange(idx, e.target.value)}
+											aria-label={`Steps for Oct ${dayNum}`}
+											className="w-full"
+										/>
+										<button className="lock-btn" onClick={() => toggleLock(idx)} aria-label="Lock day">
+											🔒 Lock
+										</button>
+									</div>
+								</div>
+								{/* Back face: locked summary */}
+								<div className="day-face day-back">
+									<div className="day-header">
+										<div className="day-title">Oct {dayNum}</div>
+										<Badge variant="muted">Locked</Badge>
+									</div>
+									<div className="locked-value">{entry.steps.toLocaleString()} steps</div>
+									<button className="lock-btn" onClick={() => toggleLock(idx)} aria-label="Unlock day">
+										🔓 Unlock
+									</button>
+								</div>
 							</div>
 						</article>
 					);

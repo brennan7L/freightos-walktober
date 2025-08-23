@@ -105,7 +105,7 @@ body{
 .step-input{ display:flex; align-items:center; gap: var(--space-3); }
 .step-input label{ color:var(--muted); font-size:.9rem; }
 .step-input input[type="number"]{
-  width: 100%;
+  width: 8ch; /* ensure at least 5 digits visible */
   background:#0f1530; border:1px solid #2a3a6d; color:var(--text);
   border-radius:10px; padding:.6rem .7rem;
 }
@@ -145,5 +145,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .nav{ gap: var(--space-2) }
   .btn{ width:100% }
 }
+
+/* Flip card for lock state */
+.day{ position: relative; }
+.day-inner{ position: relative; height: 100%; transform-style: preserve-3d; transition: transform .6s ease; }
+.day.is-locked .day-inner{ transform: rotateY(180deg); }
+.day-face{ position: absolute; inset: 0; backface-visibility: hidden; display:flex; flex-direction:column; gap: var(--space-3); }
+.day-back{ transform: rotateY(180deg); align-items:flex-start; justify-content:space-between; }
+.lock-btn{
+  margin-left:auto; background:transparent; border:1px solid #33467d; color:var(--muted);
+  border-radius:10px; padding:.35rem .5rem; cursor:pointer;
+}
+.lock-btn:hover{ background:#0e1731; color:var(--text); }
+.locked-value{ font-weight:800; font-size:1.1rem; color:var(--text); }
 
 
