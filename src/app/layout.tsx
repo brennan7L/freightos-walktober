@@ -30,15 +30,15 @@ export default function RootLayout({
 				<header className="site-header">
 					<div className="container navbar">
 						<a href="/" className="brand" style={{ display: 'flex', alignItems: 'center' }}>
-							<picture style={{ width: '120px', height: '40px' }}>
-								<source srcSet="/logo-dark.svg" media="(prefers-color-scheme: dark)" />
+							<picture>
+								<source srcSet="/logo-dark.png" media="(prefers-color-scheme: dark)" />
 								<Image
-									src="/logo-light.svg"
+									src="/logo-light.png"
 									alt="Freightos"
-									width={120}
+									width={180}
 									height={40}
 									priority
-									style={{ width: '120px', height: '40px' }}
+									style={{ height: '40px', width: 'auto' }}
 								/>
 							</picture>
 							<span className="sr-only">Freightos Walktober</span>
