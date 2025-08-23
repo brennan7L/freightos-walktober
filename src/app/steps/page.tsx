@@ -10,6 +10,8 @@ type StepEntry = {
 	locked?: boolean;
 };
 
+const STORAGE_KEY = "walktober:steps:v1";
+
 function getOctoberDatesForYear(year: number): Date[] {
 	const dates: Date[] = [];
 	for (let day = 1; day <= 31; day += 1) {
@@ -27,6 +29,28 @@ function getCalendarGrid(year: number) {
 	const weeks: (Date | null)[][] = [];
 	for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
 	return weeks;
+}
+
+function loadEntriesFromStorage(year: number): StepEntry[] {
+	if (typeof window === 'undefined') return [];
+	
+	try {
+		const store = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+		const dates = getOctoberDatesForYear(year);
+		
+		return dates.map(date => {
+			const isoDate = `${year}-10-${String(date.getDate()).padStart(2, '0')}`;
+			const stored = store[isoDate];
+			return {
+				date,
+				steps: stored?.steps ? parseInt(stored.steps, 10) : 0,
+				locked: stored?.locked || false
+			};
+		});
+	} catch (err) {
+		console.error('Failed to load entries:', err);
+		return getOctoberDatesForYear(year).map(date => ({ date, steps: 0, locked: false }));
+	}
 }
 
 export default function StepsPage() {
