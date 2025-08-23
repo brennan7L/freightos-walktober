@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter as FontSans, JetBrains_Mono as FontMono } from "next/font/google";
 import Image from "next/image";
 import "./globals.css";
 
-const geistSans = Geist({
-	variable: "--font-geist-sans",
+const fontSans = FontSans({
 	subsets: ["latin"],
+	variable: "--font-sans",
 	display: "swap",
 	preload: true,
 	adjustFontFallback: true,
 });
 
-const geistMono = Geist_Mono({
-	variable: "--font-geist-mono",
+const fontMono = FontMono({
 	subsets: ["latin"],
+	variable: "--font-mono",
 	display: "swap",
 	preload: true,
 	adjustFontFallback: true,
@@ -57,7 +57,7 @@ export default function RootLayout({
 	return (
 		<html 
 			lang="en" 
-			className={`${geistSans.variable} ${geistMono.variable}`}
+			className={`${fontSans.variable} ${fontMono.variable}`}
 			suppressHydrationWarning
 		>
 			<head>
