@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Select } from "@/components/ui/Select";
+import "./steps.css";
 
 type StepEntry = {
 	date: Date;
@@ -191,7 +192,7 @@ export default function StepsPage() {
 										<div className="locked-steps">
 											<div className="locked-label">Steps</div>
 											<div 
-												className="value" 
+												className="locked-value" 
 												data-display
 												aria-label={`${entry.steps.toLocaleString()} steps`}
 											>
