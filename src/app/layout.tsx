@@ -24,11 +24,11 @@ export default function RootLayout({
 }) {
 	return (
 		<html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-			<body className="min-h-screen bg-white text-[#012d6f]">
-				<header className="w-full border-b border-gray-200 bg-white">
+			<body className="min-h-screen bg-[#f6f9fc] text-[#0a2540]">
+				<header className="w-full border-b border-gray-200 bg-white shadow-sm">
 					<div className="max-w-5xl mx-auto flex items-center justify-between py-4 px-4">
 						<h1 className="text-2xl font-semibold tracking-tight">Walktober</h1>
-						<nav className="flex items-center gap-6 text-sm text-[#012d6f]">
+						<nav className="flex items-center gap-6 text-sm text-[#0a2540]">
 							<a href="/" className="hover:underline">Home</a>
 							<a href="/steps" className="hover:underline">Steps</a>
 							<a href="/leaderboard" className="hover:underline">Leaderboards</a>

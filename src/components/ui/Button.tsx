@@ -18,11 +18,11 @@ export function Button({
 	size = "md",
 	...rest
 }: ButtonProps) {
-	const base = "inline-flex items-center justify-center rounded transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-60";
+	const base = "inline-flex items-center justify-center rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-60";
 	const variants: Record<ButtonVariant, string> = {
-		primary: "bg-[#012d6f] text-white hover:bg-[#073b8e] focus:ring-[#012d6f]",
-		outline: "border border-gray-300 text-[#012d6f] hover:bg-gray-50 focus:ring-gray-300",
-		ghost: "text-[#012d6f] hover:bg-gray-100 focus:ring-gray-200",
+		primary: "bg-[#635bff] text-white hover:bg-[#5848ff] focus:ring-[#635bff]",
+		outline: "border border-gray-300 text-[#0a2540] hover:bg-white focus:ring-gray-300",
+		ghost: "text-[#0a2540] hover:bg-white focus:ring-gray-200",
 	};
 	const sizes: Record<ButtonSize, string> = {
 		sm: "px-3 py-1.5 text-sm",

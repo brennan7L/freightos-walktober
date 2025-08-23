@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 
 export function Table({ children }: PropsWithChildren) {
-	return <table className="min-w-full text-left border border-gray-200 bg-white">{children}</table>;
+	return <table className="min-w-full text-left border border-gray-200 bg-white rounded-lg overflow-hidden">{children}</table>;
 }
 
 export function THead({ children }: PropsWithChildren) {
@@ -17,9 +17,9 @@ export function Tr({ children }: PropsWithChildren) {
 }
 
 export function Th({ children }: PropsWithChildren) {
-	return <th className="px-3 py-2 font-medium">{children}</th>;
+	return <th className="px-4 py-2 font-medium">{children}</th>;
 }
 
 export function Td({ children }: PropsWithChildren) {
-	return <td className="px-3 py-2 align-middle">{children}</td>;
+	return <td className="px-4 py-2 align-middle">{children}</td>;
 }
