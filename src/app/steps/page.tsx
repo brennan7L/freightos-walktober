@@ -9,6 +9,8 @@ type StepEntry = {
 	locked?: boolean;
 };
 
+const STORAGE_KEY = "walktober:steps:v1";
+
 function getOctoberDatesForYear(year: number): Date[] {
 	const dates: Date[] = [];
 	for (let day = 1; day <= 31; day += 1) {
@@ -28,6 +30,31 @@ function getCalendarGrid(year: number) {
 	return weeks;
 }
 
+function formatISO(date: Date): string {
+	const y = date.getFullYear();
+	const m = String(date.getMonth() + 1).padStart(2, "0");
+	const d = String(date.getDate()).padStart(2, "0");
+	return `${y}-${m}-${d}`;
+}
+
+function loadEntriesFromStorage(targetYear: number): StepEntry[] {
+	if (typeof window === "undefined") return [];
+	try {
+		const store = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+		return getOctoberDatesForYear(targetYear).map((d) => {
+			const key = formatISO(d);
+			const entry = store[key] || {};
+			return {
+				date: d,
+				steps: Number(entry.steps) || 0,
+				locked: Boolean(entry.locked)
+			};
+		});
+	} catch {
+		return getOctoberDatesForYear(targetYear).map(d => ({ date: d, steps: 0, locked: false }));
+	}
+}
+
 export default function StepsPage() {
 	const now = new Date();
 	const currentYear = now.getFullYear();
@@ -40,9 +67,16 @@ export default function StepsPage() {
 	const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 	const totalSteps = entries.reduce((sum, e) => sum + e.steps, 0);
 
+	// Load entries on mount and year change
 	useEffect(() => {
 		setEntries(loadEntriesFromStorage(year));
 	}, [year]);
+
+	// Update total in DOM
+	useEffect(() => {
+		const $total = document.getElementById("total-steps");
+		if ($total) $total.textContent = totalSteps.toLocaleString();
+	}, [totalSteps]);
 
 	return (
 		<div className="space-y-6">
@@ -132,8 +166,6 @@ export default function StepsPage() {
   const save = (obj) => localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
   const store = load();
 
-  const $total = document.getElementById("total-steps");
-
   function parseNum(v){ return Number(String(v||"").replace(/\\D/g,"")) || 0; }
 
   function computeTotal(){
@@ -149,6 +181,7 @@ export default function StepsPage() {
         sum += parseNum(input?.value);
       }
     });
+    const $total = document.getElementById("total-steps");
     if ($total) $total.textContent = sum.toLocaleString();
   }
 
