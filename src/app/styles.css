@@ -1,0 +1,149 @@
+/* 1) Design tokens */
+:root{
+  --bg: #0b1020;
+  --panel: #131a2e;
+  --panel-2:#182240;
+  --text: #e8ecf4;
+  --muted:#9fb0d0;
+  --accent:#4cc38a;        /* green pop */
+  --accent-2:#7aa2ff;      /* blue for secondary */
+  --danger:#ff6b6b;
+  --radius:14px;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --shadow: 0 8px 30px rgba(0,0,0,.25);
+  --grid-gap: .75rem;
+  --day-min: 140px; /* min width of a day cell */
+  font-synthesis-weight: none; /* crisper text */
+}
+
+/* 2) Global reset-ish and typography */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial;
+  color:var(--text);
+  background: radial-gradient(1200px 800px at 20% -10%, #172047, #0b1020 50%);
+}
+
+/* 3) Container & layout */
+.container{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+/* 4) Header bar */
+.site-header{
+  display:flex; align-items:center; gap:var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.site-title{
+  margin:0;
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: .3px;
+}
+.nav{
+  margin-left:auto; display:flex; gap: var(--space-3);
+}
+.nav a{
+  display:inline-block; padding: .45rem .75rem;
+  color:var(--muted); text-decoration:none; border-radius:10px;
+}
+.nav a[aria-current="page"], .nav a:hover{
+  color:var(--text); background:var(--panel);
+}
+
+/* 5) Controls row */
+.controls{
+  display:flex; flex-wrap:wrap; gap:var(--space-3);
+  align-items:center; margin-bottom: var(--space-4);
+}
+.controls label{ color:var(--muted); font-size:.95rem; }
+.controls select, .controls input[type="number"]{
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid #223058;
+  border-radius:10px;
+  padding:.5rem .6rem;
+}
+.controls .pill-group{ display:inline-flex; gap:4px; }
+.pill{
+  padding:.35rem .6rem; border:1px solid #223058; border-radius:999px;
+  color:var(--muted); cursor:pointer; user-select:none;
+}
+.pill[aria-pressed="true"]{ background:var(--panel-2); color:var(--text); border-color:#33467d; }
+
+/* 6) Calendar grid */
+.calendar{
+  display:grid;
+  grid-template-columns: repeat(7, minmax(var(--day-min), 1fr));
+  gap: var(--grid-gap);
+}
+.weekday{
+  color:var(--muted); font-weight:600; text-transform:uppercase;
+  font-size:.8rem; letter-spacing:.06em; padding:0 var(--space-2);
+}
+.day{
+  background:linear-gradient(180deg, var(--panel), var(--panel-2));
+  border:1px solid #223058; border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-4);
+  display:flex; flex-direction:column; gap: var(--space-3);
+}
+.day-header{ display:flex; justify-content:space-between; align-items:center; }
+.day-title{ font-weight:700; }
+.day-weekend{ background:linear-gradient(180deg,#1a2342,#121a33); }
+.day-today{ outline:2px solid var(--accent-2); outline-offset:2px; }
+
+/* 7) Step inputs inside a day card */
+.step-input{ display:flex; align-items:center; gap: var(--space-3); }
+.step-input label{ color:var(--muted); font-size:.9rem; }
+.step-input input[type="number"]{
+  width: 100%;
+  background:#0f1530; border:1px solid #2a3a6d; color:var(--text);
+  border-radius:10px; padding:.6rem .7rem;
+}
+
+/* 8) Footer row (total + actions) */
+.footer-bar{
+  margin-top: var(--space-5);
+  display:flex; flex-wrap:wrap; gap: var(--space-3); align-items:center;
+  justify-content: space-between;
+  background: rgba(19,26,46,.6);
+  border:1px solid #223058; border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+}
+.total{ font-weight:800; font-size: clamp(18px, 2.2vw, 24px); }
+.btn{ appearance:none; border:1px solid transparent; cursor:pointer; border-radius:12px; padding:.65rem 1rem; font-weight:700; }
+.btn-primary{ background:var(--accent); color:#0b1020; }
+.btn-primary:hover{ filter:brightness(1.05) }
+.btn-secondary{ background:transparent; color:var(--text); border-color:#33467d; }
+.btn-secondary:hover{ background:#0e1731; }
+
+/* 9) Focus, hover, accessibility */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{
+  outline:2px solid var(--accent-2); outline-offset:3px;
+}
+@media (prefers-reduced-motion: no-preference){
+  .day{ transition: transform .15s ease, box-shadow .15s ease; }
+  .day:hover{ transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+}
+
+/* 10) Mobile tweaks */
+@media (max-width: 900px){
+  .calendar{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weekday{ display:none }
+}
+@media (max-width: 520px){
+  .controls{ gap: var(--space-2) }
+  .nav{ gap: var(--space-2) }
+  .btn{ width:100% }
+}
+
+

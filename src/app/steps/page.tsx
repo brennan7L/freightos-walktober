@@ -54,61 +54,58 @@ export default function StepsPage() {
 	return (
 		<div className="space-y-6">
 			<h2 className="text-2xl font-semibold">Daily Steps (October {year})</h2>
-			<div className="flex gap-3 items-center">
+			<div className="controls">
 				<Select value={year} onChange={(e) => setYear(Number(e.target.value))} label="Year" className="w-28">
 					<option value={currentYear - 1}>{currentYear - 1}</option>
 					<option value={currentYear}>{currentYear}</option>
 					<option value={currentYear + 1}>{currentYear + 1}</option>
 				</Select>
-				<span className="text-sm text-gray-500">Local timezone</span>
+				<span className="text-sm" style={{ color: "var(--muted)" }}>Local timezone</span>
 			</div>
 
-			<div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
-				<div className="grid grid-cols-7 bg-gray-50 text-sm text-gray-600">
-					{weekdayLabels.map((d) => (
-						<div key={d} className="px-3 py-2 font-medium border-r last:border-r-0 border-gray-200">{d}</div>
-					))}
-				</div>
-				<div className="grid grid-cols-7 gap-0">
-					{weeks.map((week, wi) => (
-						<div key={wi} className="contents">
-							{week.map((cell, ci) => {
-								if (!cell) return <div key={`${wi}-${ci}`} className="h-32 border-r border-b border-gray-200 bg-gray-50 last:border-r-0" />;
-								const idx = cell.getDate() - 1;
-								const entry = entries[idx];
-								const isHundredK = entry.steps >= 100000;
-								const dayNum = cell.getDate();
-								return (
-									<div key={dayNum} className="h-32 border-r border-b border-gray-200 last:border-r-0 p-3">
-										<div className="flex items-center justify-between mb-2">
-											<span className="text-sm font-medium">Oct {dayNum}</span>
-											{isHundredK ? (<Badge variant="success">100k+ day</Badge>) : null}
-										</div>
-										<Input
-											type="number"
-											min={0}
-											max={125000}
-											step={100}
-											value={entry.steps}
-											onChange={(e) => handleChange(idx, e.target.value)}
-											aria-label={`Steps for Oct ${dayNum}`}
-											className="w-full"
-										/>
-									</div>
-								);
-							})}
-						</div>
-					))}
-				</div>
+			<div className="calendar">
+				{weekdayLabels.map((d) => (
+					<div key={d} className="weekday">{d}</div>
+				))}
+				{weeks.flat().map((cell, i) => {
+					if (!cell) return <div key={`b-${i}`} className="day" style={{ visibility: "hidden" }} />;
+					const idx = cell.getDate() - 1;
+					const entry = entries[idx];
+					const isHundredK = entry.steps >= 100000;
+					const dayNum = cell.getDate();
+					const isWeekend = cell.getDay() === 0 || cell.getDay() === 6;
+					const isToday = new Date().toDateString() === cell.toDateString();
+					return (
+						<article key={dayNum} className={`day${isWeekend ? " day-weekend" : ""}${isToday ? " day-today" : ""}`}>
+							<div className="day-header">
+								<div className="day-title">Oct {dayNum}</div>
+								{isHundredK ? (<Badge variant="success">100k+ day</Badge>) : null}
+							</div>
+							<div className="step-input">
+								<label htmlFor={`steps-${year}-10-${String(dayNum).padStart(2, "0")}`}>Steps</label>
+								<Input
+									id={`steps-${year}-10-${String(dayNum).padStart(2, "0")}`}
+									type="number"
+									min={0}
+									max={125000}
+									step={100}
+									value={entry.steps}
+									onChange={(e) => handleChange(idx, e.target.value)}
+									aria-label={`Steps for Oct ${dayNum}`}
+									className="w-full"
+								/>
+							</div>
+						</article>
+					);
+				})}
 			</div>
 
-			<div className="flex items-center justify-between border-t pt-4">
-				<div className="text-sm text-gray-600">Total steps</div>
-				<div className="text-lg font-semibold">{totalSteps.toLocaleString()}</div>
-			</div>
-			<div className="flex gap-3">
-				<button onClick={() => alert("This is a prototype. Data is in-memory only.")} className="bg-[#635bff] text-white px-4 py-2 rounded-md">Save</button>
-				<button onClick={() => setEntries(days.map((d) => ({ date: d, steps: 0 })))} className="border px-4 py-2 rounded-md">Reset</button>
+			<div className="footer-bar" aria-live="polite">
+				<div className="total">Total steps: {totalSteps.toLocaleString()}</div>
+				<div style={{ display: "flex", gap: ".5rem" }}>
+					<button className="btn btn-primary" onClick={() => alert("This is a prototype. Data is in-memory only.")}>Save</button>
+					<button className="btn btn-secondary" onClick={() => setEntries(days.map((d) => ({ date: d, steps: 0 })))}>Reset</button>
+				</div>
 			</div>
 		</div>
 	);
