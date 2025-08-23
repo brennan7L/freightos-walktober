@@ -9,8 +9,6 @@ type StepEntry = {
 	locked?: boolean;
 };
 
-const STORAGE_KEY = "walktober:steps:v1";
-
 function getOctoberDatesForYear(year: number): Date[] {
 	const dates: Date[] = [];
 	for (let day = 1; day <= 31; day += 1) {
@@ -30,35 +28,11 @@ function getCalendarGrid(year: number) {
 	return weeks;
 }
 
-function formatISO(date: Date): string {
-	const y = date.getFullYear();
-	const m = String(date.getMonth() + 1).padStart(2, "0");
-	const d = String(date.getDate()).padStart(2, "0");
-	return `${y}-${m}-${d}`;
-}
-
-function loadEntriesFromStorage(targetYear: number): StepEntry[] {
-	if (typeof window === "undefined") return [];
-	try {
-		const store = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-		return getOctoberDatesForYear(targetYear).map((d) => {
-			const key = formatISO(d);
-			const entry = store[key] || {};
-			return {
-				date: d,
-				steps: Number(entry.steps) || 0,
-				locked: Boolean(entry.locked)
-			};
-		});
-	} catch {
-		return getOctoberDatesForYear(targetYear).map(d => ({ date: d, steps: 0, locked: false }));
-	}
-}
-
 export default function StepsPage() {
 	const now = new Date();
 	const currentYear = now.getFullYear();
 	const [year, setYear] = useState<number>(currentYear);
+	const [isLoading, setIsLoading] = useState(true);
 
 	const days = useMemo(() => getOctoberDatesForYear(year), [year]);
 	const weeks = useMemo(() => getCalendarGrid(year), [year]);
@@ -69,7 +43,10 @@ export default function StepsPage() {
 
 	// Load entries on mount and year change
 	useEffect(() => {
-		setEntries(loadEntriesFromStorage(year));
+		setIsLoading(true);
+		const loadedEntries = loadEntriesFromStorage(year);
+		setEntries(loadedEntries);
+		setIsLoading(false);
 	}, [year]);
 
 	// Update total in DOM
@@ -80,9 +57,16 @@ export default function StepsPage() {
 
 	return (
 		<div className="space-y-6">
-			<h2 className="text-2xl font-semibold">Daily Steps (October {year})</h2>
-			<div className="controls">
-				<Select value={year} onChange={(e) => setYear(Number(e.target.value))} label="Year" className="w-28">
+			<h1 className="text-2xl font-semibold">Daily Steps (October {year})</h1>
+			
+			<div className="controls" role="toolbar" aria-label="Calendar controls">
+				<Select 
+					value={year} 
+					onChange={(e) => setYear(Number(e.target.value))} 
+					label="Year" 
+					className="w-28"
+					aria-label="Select year"
+				>
 					<option value={currentYear - 1}>{currentYear - 1}</option>
 					<option value={currentYear}>{currentYear}</option>
 					<option value={currentYear + 1}>{currentYear + 1}</option>
@@ -90,28 +74,71 @@ export default function StepsPage() {
 				<span className="text-sm text-gray-500">Local timezone</span>
 			</div>
 
-			<div className="total-bar" aria-live="polite" id="total-bar">
+			<div 
+				className="total-bar" 
+				role="status" 
+				aria-live="polite" 
+				aria-atomic="true"
+				id="total-bar"
+			>
 				<div className="total-bar__title">Total Steps (Month)</div>
-				<div className="total-bar__value nums"><span id="total-steps">0</span></div>
+				<div className="total-bar__value nums">
+					<span id="total-steps">{totalSteps.toLocaleString()}</span>
+				</div>
 			</div>
 
-			<div className="calendar">
+			<div 
+				className="calendar" 
+				role="grid" 
+				aria-label="October calendar"
+				aria-busy={isLoading}
+			>
 				{weekdayLabels.map((d) => (
-					<div key={d} className="weekday">{d}</div>
+					<div 
+						key={d} 
+						className="weekday" 
+						role="columnheader"
+						aria-label={d}
+					>
+						{d}
+					</div>
 				))}
 				{weeks.flat().map((cell, i) => {
-					if (!cell) return <div key={`b-${i}`} style={{ visibility: "hidden" }} />;
+					if (!cell) return (
+						<div 
+							key={`empty-${i}`} 
+							className="calendar-cell" 
+							role="gridcell" 
+							aria-hidden="true" 
+							style={{ visibility: "hidden" }} 
+						/>
+					);
+
 					const idx = cell.getDate() - 1;
 					const entry = entries[idx];
 					const dayNum = cell.getDate();
 					const isWeekend = cell.getDay() === 0 || cell.getDay() === 6;
 					const isToday = new Date().toDateString() === cell.toDateString();
 					const isoDate = `${year}-10-${String(dayNum).padStart(2, "0")}`;
+					const dayLabel = `October ${dayNum}${isToday ? " (Today)" : ""}`;
+
 					return (
-						<div key={dayNum}>
-							<article className={`day-card ${entry.locked ? "is-locked" : ""}`} data-date={isoDate}>
+						<div 
+							key={dayNum} 
+							className="calendar-cell" 
+							role="gridcell" 
+							aria-label={dayLabel}
+						>
+							<article 
+								className={`day-card ${entry.locked ? "is-locked" : ""}`} 
+								data-date={isoDate}
+								aria-busy={isLoading}
+							>
 								<div className="card3d">
-									<section className="face face--front">
+									<section 
+										className="face face--front"
+										aria-label={`Enter steps for ${dayLabel}`}
+									>
 										<header className="day-head">
 											<div className="day-title">Oct {dayNum}</div>
 										</header>
@@ -124,32 +151,52 @@ export default function StepsPage() {
 												pattern="[0-9]*"
 												maxLength={5}
 												placeholder="00000"
-												aria-label={`Steps for Oct ${dayNum}`}
+												aria-label={`Steps for ${dayLabel}`}
 												defaultValue={String(entry.steps || "")}
+												disabled={isLoading}
 											/>
 										</label>
 										<div className="actions">
-											<button className="btn btn-primary save-lock" type="button">
+											<button 
+												className="btn btn-primary save-lock" 
+												type="button"
+												onClick={() => {/* handled by client script */}}
+												disabled={isLoading}
+												aria-label={`Save and lock steps for ${dayLabel}`}
+											>
 												Save & Lock
 											</button>
 										</div>
 									</section>
-									<section className="face face--back" aria-live="polite">
+
+									<section 
+										className="face face--back" 
+										aria-label={`Locked steps for ${dayLabel}`}
+										aria-live="polite"
+									>
 										<header className="day-head">
 											<div className="day-title">Oct {dayNum}</div>
 											<button
 												className="lock-toggle"
 												type="button"
 												aria-pressed="true"
-												aria-label={`Unlock Oct ${dayNum}`}
+												aria-label={`Unlock ${dayLabel}`}
 												title="Unlock"
+												onClick={() => {/* handled by client script */}}
+												disabled={isLoading}
 											>
 												🔒
 											</button>
 										</header>
 										<div className="locked-steps">
 											<div className="locked-label">Steps</div>
-											<div className="value" data-display>{entry.steps.toString()}</div>
+											<div 
+												className="value" 
+												data-display
+												aria-label={`${entry.steps.toLocaleString()} steps`}
+											>
+												{entry.steps.toString()}
+											</div>
 										</div>
 									</section>
 								</div>
@@ -218,6 +265,7 @@ export default function StepsPage() {
       const raw = (input.value || "").replace(/\\D/g,"").slice(0,5);
       const steps = raw ? String(parseInt(raw,10)) : "0";
       display.textContent = steps;
+      display.setAttribute("aria-label", \`\${parseInt(steps, 10).toLocaleString()} steps\`);
 
       card.classList.add("is-locked");
       toggle.setAttribute("aria-pressed","true");
