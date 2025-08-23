@@ -6,16 +6,47 @@ import "./globals.css";
 const geistSans = Geist({
 	variable: "--font-geist-sans",
 	subsets: ["latin"],
+	display: "swap",
+	preload: true,
+	adjustFontFallback: true,
 });
 
 const geistMono = Geist_Mono({
 	variable: "--font-geist-mono",
 	subsets: ["latin"],
+	display: "swap",
+	preload: true,
+	adjustFontFallback: true,
 });
 
-export const metadata = {
+export const metadata: Metadata = {
 	title: "Freightos Walktober",
 	description: "Track and compete on steps in October",
+	metadataBase: new URL("https://walktober.freightos.com"),
+	manifest: "/manifest.json",
+	themeColor: [
+		{ media: "(prefers-color-scheme: light)", color: "#f7f8fb" },
+		{ media: "(prefers-color-scheme: dark)", color: "#0b1020" }
+	],
+	icons: {
+		icon: [
+			{ url: "/favicon.ico" },
+			{ url: "/icon.png", type: "image/png", sizes: "32x32" }
+		],
+		apple: [
+			{ url: "/apple-icon.png", sizes: "180x180" }
+		]
+	},
+	viewport: {
+		width: "device-width",
+		initialScale: 1,
+		maximumScale: 5,
+	},
+	openGraph: {
+		title: "Freightos Walktober",
+		description: "Track and compete on steps in October",
+		images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+	},
 };
 
 export default function RootLayout({
@@ -24,7 +55,30 @@ export default function RootLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+		<html 
+			lang="en" 
+			className={`${geistSans.variable} ${geistMono.variable}`}
+			suppressHydrationWarning
+		>
+			<head>
+				<link
+					rel="preconnect"
+					href="https://fonts.googleapis.com"
+					crossOrigin="anonymous"
+				/>
+				<link
+					rel="preload"
+					href="/freightos-logo-color.png"
+					as="image"
+					type="image/png"
+				/>
+				<link
+					rel="preload"
+					href="/freightos-logo-white.png"
+					as="image"
+					type="image/png"
+				/>
+			</head>
 			<body>
 				<a href="#main" className="skip-link">Skip to content</a>
 				<header className="site-header">

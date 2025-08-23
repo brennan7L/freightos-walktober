@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://walktober.freightos.com/sitemap.xml
