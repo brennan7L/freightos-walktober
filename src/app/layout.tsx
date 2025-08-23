@@ -31,9 +31,9 @@ export default function RootLayout({
 					<div className="container navbar">
 						<a href="/" className="brand" style={{ display: 'flex', alignItems: 'center' }}>
 							<picture>
-								<source srcSet="/logo-dark.png" media="(prefers-color-scheme: dark)" />
+								<source srcSet="/freightos-logo-white.png" media="(prefers-color-scheme: dark)" />
 								<Image
-									src="/logo-light.png"
+									src="/freightos-logo-color.png"
 									alt="Freightos"
 									width={180}
 									height={40}
