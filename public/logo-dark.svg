@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120" height="40" viewBox="0 0 120 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Left block -->
+    <rect width="8" height="40" rx="4" fill="#FFFFFF"/>
+    <!-- Middle block -->
+    <rect x="16" y="16" width="24" height="24" rx="4" fill="#06B6D4"/>
+    <!-- FREIGHTOS text -->
+    <path d="M55 12H95" stroke="#FFFFFF" stroke-width="4"/>
+    <path d="M55 20H75" stroke="#FFFFFF" stroke-width="4"/>
+    <path d="M55 28H95" stroke="#FFFFFF" stroke-width="4"/>
+</svg>
