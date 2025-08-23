@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter as FontSans, JetBrains_Mono as FontMono } from "next/font/google";
 import Image from "next/image";
 import "./globals.css";
@@ -19,15 +19,21 @@ const fontMono = FontMono({
 	adjustFontFallback: true,
 });
 
+export const viewport: Viewport = {
+	width: "device-width",
+	initialScale: 1,
+	maximumScale: 5,
+	themeColor: [
+		{ media: "(prefers-color-scheme: light)", color: "#f7f8fb" },
+		{ media: "(prefers-color-scheme: dark)", color: "#0b1020" }
+	],
+};
+
 export const metadata: Metadata = {
 	title: "Freightos Walktober",
 	description: "Track and compete on steps in October",
 	metadataBase: new URL("https://walktober.freightos.com"),
 	manifest: "/manifest.json",
-	themeColor: [
-		{ media: "(prefers-color-scheme: light)", color: "#f7f8fb" },
-		{ media: "(prefers-color-scheme: dark)", color: "#0b1020" }
-	],
 	icons: {
 		icon: [
 			{ url: "/favicon.ico" },
@@ -36,11 +42,6 @@ export const metadata: Metadata = {
 		apple: [
 			{ url: "/apple-icon.png", sizes: "180x180" }
 		]
-	},
-	viewport: {
-		width: "device-width",
-		initialScale: 1,
-		maximumScale: 5,
 	},
 	openGraph: {
 		title: "Freightos Walktober",
