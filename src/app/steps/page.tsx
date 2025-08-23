@@ -10,6 +10,15 @@ type StepEntry = {
 	locked?: boolean;
 };
 
+type StorageEntry = {
+	steps: string;
+	locked: boolean;
+};
+
+type StorageData = {
+	[key: string]: StorageEntry;
+};
+
 const STORAGE_KEY = "walktober:steps:v1";
 
 function getOctoberDatesForYear(year: number): Date[] {
@@ -31,26 +40,18 @@ function getCalendarGrid(year: number) {
 	return weeks;
 }
 
-function loadEntriesFromStorage(year: number): StepEntry[] {
-	if (typeof window === 'undefined') return [];
-	
+function loadStorage(): StorageData {
+	if (typeof window === 'undefined') return {};
 	try {
-		const store = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-		const dates = getOctoberDatesForYear(year);
-		
-		return dates.map(date => {
-			const isoDate = `${year}-10-${String(date.getDate()).padStart(2, '0')}`;
-			const stored = store[isoDate];
-			return {
-				date,
-				steps: stored?.steps ? parseInt(stored.steps, 10) : 0,
-				locked: stored?.locked || false
-			};
-		});
-	} catch (err) {
-		console.error('Failed to load entries:', err);
-		return getOctoberDatesForYear(year).map(date => ({ date, steps: 0, locked: false }));
+		return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+	} catch {
+		return {};
 	}
+}
+
+function saveStorage(data: StorageData) {
+	if (typeof window === 'undefined') return;
+	localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
 export default function StepsPage() {
@@ -58,27 +59,77 @@ export default function StepsPage() {
 	const currentYear = now.getFullYear();
 	const [year, setYear] = useState<number>(currentYear);
 	const [isLoading, setIsLoading] = useState(true);
+	const [storage, setStorage] = useState<StorageData>(loadStorage);
 
 	const days = useMemo(() => getOctoberDatesForYear(year), [year]);
 	const weeks = useMemo(() => getCalendarGrid(year), [year]);
-	const [entries, setEntries] = useState<StepEntry[]>(days.map((d) => ({ date: d, steps: 0, locked: false })));
+	
+	const entries = useMemo(() => {
+		return days.map(date => {
+			const isoDate = `${year}-10-${String(date.getDate()).padStart(2, '0')}`;
+			const stored = storage[isoDate];
+			return {
+				date,
+				steps: stored?.steps ? parseInt(stored.steps, 10) : 0,
+				locked: stored?.locked || false
+			};
+		});
+	}, [days, year, storage]);
 
 	const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 	const totalSteps = entries.reduce((sum, e) => sum + e.steps, 0);
 
-	// Load entries on mount and year change
+	// Handle input changes
+	const handleStepInput = (dateKey: string, value: string) => {
+		const cleanValue = value.replace(/\D/g, '').slice(0, 5);
+		setStorage(prev => ({
+			...prev,
+			[dateKey]: {
+				steps: cleanValue,
+				locked: false
+			}
+		}));
+	};
+
+	// Handle save and lock
+	const handleSaveAndLock = (dateKey: string, value: string) => {
+		const cleanValue = value.replace(/\D/g, '').slice(0, 5);
+		const steps = cleanValue || '0';
+		
+		setStorage(prev => {
+			const newStorage = {
+				...prev,
+				[dateKey]: {
+					steps,
+					locked: true
+				}
+			};
+			saveStorage(newStorage);
+			return newStorage;
+		});
+	};
+
+	// Handle unlock
+	const handleUnlock = (dateKey: string) => {
+		setStorage(prev => {
+			const newStorage = {
+				...prev,
+				[dateKey]: {
+					steps: prev[dateKey]?.steps || '0',
+					locked: false
+				}
+			};
+			saveStorage(newStorage);
+			return newStorage;
+		});
+	};
+
+	// Load storage on mount and year change
 	useEffect(() => {
 		setIsLoading(true);
-		const loadedEntries = loadEntriesFromStorage(year);
-		setEntries(loadedEntries);
+		setStorage(loadStorage());
 		setIsLoading(false);
 	}, [year]);
-
-	// Update total in DOM
-	useEffect(() => {
-		const $total = document.getElementById("total-steps");
-		if ($total) $total.textContent = totalSteps.toLocaleString();
-	}, [totalSteps]);
 
 	return (
 		<div className="space-y-6">
@@ -155,7 +206,7 @@ export default function StepsPage() {
 							aria-label={dayLabel}
 						>
 							<article 
-								className={`day-card ${entry.locked ? "is-locked" : ""}`} 
+								className={`day-card ${entry.locked ? "is-locked" : ""} ${isWeekend ? "day-weekend" : ""} ${isToday ? "day-today" : ""}`}
 								data-date={isoDate}
 								aria-busy={isLoading}
 							>
@@ -177,7 +228,8 @@ export default function StepsPage() {
 												maxLength={5}
 												placeholder="00000"
 												aria-label={`Steps for ${dayLabel}`}
-												defaultValue={String(entry.steps || "")}
+												value={storage[isoDate]?.steps || ''}
+												onChange={(e) => handleStepInput(isoDate, e.target.value)}
 												disabled={isLoading}
 											/>
 										</label>
@@ -185,7 +237,7 @@ export default function StepsPage() {
 											<button 
 												className="btn btn-primary save-lock" 
 												type="button"
-												onClick={() => {/* handled by client script */}}
+												onClick={() => handleSaveAndLock(isoDate, storage[isoDate]?.steps || '')}
 												disabled={isLoading}
 												aria-label={`Save and lock steps for ${dayLabel}`}
 											>
@@ -207,7 +259,7 @@ export default function StepsPage() {
 												aria-pressed="true"
 												aria-label={`Unlock ${dayLabel}`}
 												title="Unlock"
-												onClick={() => {/* handled by client script */}}
+												onClick={() => handleUnlock(isoDate)}
 												disabled={isLoading}
 											>
 												🔒
@@ -230,93 +282,6 @@ export default function StepsPage() {
 					);
 				})}
 			</div>
-
-			<script dangerouslySetInnerHTML={{ __html: `
-(() => {
-  const STORAGE_KEY = "walktober:steps:v1";
-  const load = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } };
-  const save = (obj) => localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
-  const store = load();
-
-  function parseNum(v){ return Number(String(v||"").replace(/\\D/g,"")) || 0; }
-
-  function computeTotal(){
-    let sum = 0;
-    document.querySelectorAll(".day-card").forEach(card => {
-      const dateKey = card.getAttribute("data-date");
-      const locked = store[dateKey]?.locked;
-      const input = card.querySelector(".steps-input");
-      const display = card.querySelector("[data-display]");
-      if (locked) {
-        sum += parseNum(store[dateKey]?.steps || display?.textContent);
-      } else {
-        sum += parseNum(input?.value);
-      }
-    });
-    const $total = document.getElementById("total-steps");
-    if ($total) $total.textContent = sum.toLocaleString();
-  }
-
-  document.querySelectorAll(".day-card").forEach(card => {
-    const dateKey = card.getAttribute("data-date") || "";
-    const input   = card.querySelector(".steps-input");
-    const saveBtn = card.querySelector(".save-lock");
-    const toggle  = card.querySelector(".lock-toggle");
-    const display = card.querySelector("[data-display]");
-
-    if (!input || !saveBtn || !toggle || !display) return;
-
-    // digits only (≤5)
-    input.addEventListener("input", e => {
-      const v = e.target.value.replace(/\\D/g,"").slice(0,5);
-      e.target.value = v;
-      computeTotal();
-    });
-
-    // hydrate
-    if (store[dateKey]?.locked) {
-      card.classList.add("is-locked");
-      display.textContent = store[dateKey].steps || "0";
-      toggle.setAttribute("aria-pressed","true");
-      toggle.setAttribute("aria-label", \`Unlock \${dateKey}\`);
-    } else {
-      input.value = store[dateKey]?.steps || "";
-      toggle.setAttribute("aria-pressed","false");
-      toggle.setAttribute("aria-label", \`Lock \${dateKey}\`);
-    }
-
-    // Save & Lock: set number then show back face
-    saveBtn.addEventListener("click", () => {
-      const raw = (input.value || "").replace(/\\D/g,"").slice(0,5);
-      const steps = raw ? String(parseInt(raw,10)) : "0";
-      display.textContent = steps;
-      display.setAttribute("aria-label", \`\${parseInt(steps, 10).toLocaleString()} steps\`);
-
-      card.classList.add("is-locked");
-      toggle.setAttribute("aria-pressed","true");
-      toggle.setAttribute("aria-label", \`Unlock \${dateKey}\`);
-
-      store[dateKey] = { steps, locked: true };
-      save(store);
-      computeTotal();
-    });
-
-    // Unlock: show front face and focus input
-    toggle.addEventListener("click", () => {
-      card.classList.remove("is-locked");
-      toggle.setAttribute("aria-pressed","false");
-      toggle.setAttribute("aria-label", \`Lock \${dateKey}\`);
-      input.value = store[dateKey]?.steps || "";
-      store[dateKey] = { steps: input.value || "0", locked: false };
-      save(store);
-      setTimeout(() => input.focus({ preventScroll:true }), 0);
-      computeTotal();
-    });
-  });
-
-  computeTotal(); // initial
-})();
-			` }} />
 		</div>
 	);
 }
