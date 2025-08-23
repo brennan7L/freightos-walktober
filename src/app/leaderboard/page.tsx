@@ -1,3 +1,6 @@
+import { Table, THead, TBody, Tr, Th, Td } from "@/components/ui/Table";
+import { Badge } from "@/components/ui/Badge";
+
 export default function LeaderboardPage() {
 	const teamRows = [
 		{ team: "Fast Walkers", region: "EMEA", steps: 512345 },
@@ -16,26 +19,26 @@ export default function LeaderboardPage() {
 			<section>
 				<h2 className="text-2xl font-semibold mb-3">Team Leaderboard (Public)</h2>
 				<div className="overflow-x-auto">
-					<table className="min-w-full text-left border">
-						<thead className="bg-gray-50">
-							<tr>
-								<th className="px-3 py-2">Rank</th>
-								<th className="px-3 py-2">Team</th>
-								<th className="px-3 py-2">Region</th>
-								<th className="px-3 py-2">Total Steps</th>
-							</tr>
-						</thead>
-						<tbody>
+					<Table>
+						<THead>
+							<Tr>
+								<Th>Rank</Th>
+								<Th>Team</Th>
+								<Th>Region</Th>
+								<Th>Total Steps</Th>
+							</Tr>
+						</THead>
+						<TBody>
 							{teamRows.map((r, i) => (
-								<tr key={r.team} className="border-t">
-									<td className="px-3 py-2">{i + 1}</td>
-									<td className="px-3 py-2 font-medium">{r.team}</td>
-									<td className="px-3 py-2">{r.region}</td>
-									<td className="px-3 py-2">{r.steps.toLocaleString()}</td>
-								</tr>
+								<Tr key={r.team}>
+									<Td>{i + 1}</Td>
+									<Td className="font-medium">{r.team}</Td>
+									<Td>{r.region}</Td>
+									<Td>{r.steps.toLocaleString()}</Td>
+								</Tr>
 							))}
-						</tbody>
-					</table>
+						</TBody>
+					</Table>
 				</div>
 			</section>
 
@@ -43,35 +46,35 @@ export default function LeaderboardPage() {
 				<h2 className="text-2xl font-semibold mb-3">Individual Leaderboard (Public)</h2>
 				<p className="text-sm text-gray-600 mb-2">Users can opt out in production.</p>
 				<div className="overflow-x-auto">
-					<table className="min-w-full text-left border">
-						<thead className="bg-gray-50">
-							<tr>
-								<th className="px-3 py-2">Rank</th>
-								<th className="px-3 py-2">Name</th>
-								<th className="px-3 py-2">Region</th>
-								<th className="px-3 py-2">Total Steps</th>
-								<th className="px-3 py-2">Best Day</th>
-							</tr>
-						</thead>
-						<tbody>
+					<Table>
+						<THead>
+							<Tr>
+								<Th>Rank</Th>
+								<Th>Name</Th>
+								<Th>Region</Th>
+								<Th>Total Steps</Th>
+								<Th>Best Day</Th>
+							</Tr>
+						</THead>
+						<TBody>
 							{indivRows.map((r, i) => (
-								<tr key={r.name} className="border-t">
-									<td className="px-3 py-2">{i + 1}</td>
-									<td className="px-3 py-2 font-medium">{r.name}</td>
-									<td className="px-3 py-2">{r.region}</td>
-									<td className="px-3 py-2">{r.steps.toLocaleString()}</td>
-									<td className="px-3 py-2">
+								<Tr key={r.name}>
+									<Td>{i + 1}</Td>
+									<Td className="font-medium">{r.name}</Td>
+									<Td>{r.region}</Td>
+									<Td>{r.steps.toLocaleString()}</Td>
+									<Td>
 										<span className={r.bestDay >= 100000 ? "text-emerald-700 font-semibold" : ""}>
 											{r.bestDay.toLocaleString()}
 										</span>
 										{r.bestDay >= 100000 ? (
-											<span className="ml-2 text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">100k+ day</span>
+											<Badge variant="success">100k+ day</Badge>
 										) : null}
-									</td>
-								</tr>
+									</Td>
+								</Tr>
 							))}
-						</tbody>
-					</table>
+						</TBody>
+					</Table>
 				</div>
 			</section>
 		</div>

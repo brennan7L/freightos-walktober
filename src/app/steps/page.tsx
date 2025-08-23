@@ -1,6 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Badge } from "@/components/ui/Badge";
 
 type StepEntry = {
 	date: Date;
@@ -42,16 +46,11 @@ export default function StepsPage() {
 		<div className="space-y-6">
 			<h2 className="text-2xl font-semibold">Daily Steps (October {year})</h2>
 			<div className="flex gap-3 items-center">
-				<label className="text-sm">Year</label>
-				<select
-					className="border rounded px-2 py-1"
-					value={year}
-					onChange={(e) => setYear(Number(e.target.value))}
-				>
+				<Select value={year} onChange={(e) => setYear(Number(e.target.value))} label="Year" className="w-28">
 					<option value={currentYear - 1}>{currentYear - 1}</option>
 					<option value={currentYear}>{currentYear}</option>
 					<option value={currentYear + 1}>{currentYear + 1}</option>
-				</select>
+				</Select>
 				<span className="text-sm text-gray-500">Local timezone</span>
 			</div>
 
@@ -60,28 +59,20 @@ export default function StepsPage() {
 					const dayNum = idx + 1;
 					const isHundredK = entry.steps >= 100000;
 					return (
-						<div key={dayNum} className="border rounded p-4 space-y-3">
-							<div className="flex items-center justify-between">
-								<span className="font-medium">Oct {dayNum}</span>
-								{isHundredK ? (
-									<span className="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
-										100k+ day
-									</span>
-								) : null}
-							</div>
-							<div className="flex items-center gap-2">
-								<input
+						<Card key={dayNum} title={<div className="flex items-center justify-between w-full"><span className="font-medium">Oct {dayNum}</span>{isHundredK ? (<Badge variant="success">100k+ day</Badge>) : null}</div>}>
+							<div className="flex items-center gap-3">
+								<Input
 									type="number"
 									min={0}
 									max={125000}
 									step={100}
 									value={entry.steps}
 									onChange={(e) => handleChange(idx, e.target.value)}
-									className="w-40 border rounded px-2 py-1"
+									aria-label={`Steps for Oct ${dayNum}`}
+									className="w-48"
 								/>
-								<span className="text-sm text-gray-500">(max 125,000)</span>
 							</div>
-						</div>
+						</Card>
 					);
 				})}
 			</div>
