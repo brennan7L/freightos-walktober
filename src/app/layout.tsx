@@ -32,7 +32,7 @@ export default function RootLayout({
 						<nav className="nav">
 							<a href="/">Home</a>
 							<a href="/steps">Steps</a>
-							<a href="/leaderboard">Leaderboards</a>
+							<a href="/#leaderboards">Leaderboards</a>
 							<a href="/admin">Admin</a>
 						</nav>
 					</div>
