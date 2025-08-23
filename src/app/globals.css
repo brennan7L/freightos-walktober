@@ -33,21 +33,26 @@ body {
 }
 
 /* 3D flip container */
-.day-card{ perspective:1000px; border-radius:var(--r); }
+.day-card{ perspective:1000px; border-radius:var(--r); overflow:hidden; isolation:isolate; }
 .day-card .card3d{
   position:relative; min-height:180px;
   transform-style:preserve-3d;
   transition: transform .6s cubic-bezier(.2,.7,.2,1);
+  border-radius:var(--r);
+  overflow:hidden;
 }
 .day-card .face{
-  position:absolute; inset:0; backface-visibility:hidden;
+  position:absolute; inset:0; backface-visibility:hidden; z-index:1;
   display:flex; flex-direction:column; gap:.9rem;
   background:linear-gradient(180deg,var(--panel),var(--panel-2));
   border:1px solid var(--border); border-radius:var(--r);
   padding:1rem 1rem 1.1rem; box-shadow:var(--shadow);
+  overflow:hidden;
 }
-.day-card .face--back{ transform:rotateY(180deg); }
+.day-card .face--front{ z-index:2; }
+.day-card .face--back{ transform:rotateY(180deg); z-index:1; }
 .day-card.is-locked .card3d{ transform:rotateY(180deg); }
+.day-card:not(.is-locked) .face--back{ pointer-events:none; }
 
 /* header + actions */
 .day-head{ display:flex; align-items:center; justify-content:space-between; }
@@ -79,6 +84,7 @@ body {
   font-variant-numeric: tabular-nums;
   padding:.55rem 1rem; border:1px solid var(--border-2); border-radius:12px;
   background:#0f1530; color:var(--text);
+  max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 
 /* buttons + lock toggle */
@@ -98,6 +104,14 @@ body {
 .lock-toggle:focus-visible, .btn:focus-visible{
   outline:2px solid var(--accent-2); outline-offset:3px;
 }
+
+/* Ensure lock icon only appears on the back */
+.face--front .lock-toggle{ display:none; }
+
+/* Consistent vertical rhythm within faces */
+.face .day-head{ margin-bottom:.25rem; }
+.face .step-input{ margin-top:.25rem; }
+.face .actions{ margin-top:auto; }
 
 /* Global design system tokens and base styles */
 :root{
